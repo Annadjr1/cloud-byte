@@ -1,0 +1,100 @@
+/* Cloud Byte · "The Build" scroll animation: styles for using it on another website.
+   Everything is scoped to #assembly so it does not touch the rest of that page. */
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+#assembly{--bg:#07080b;--ink:#eef0f5;--mute:#8b909c;--out:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.56,.64,1);--acc:#38d6ff;color:var(--ink);font:400 16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-align:left}
+#assembly *,#assembly *:before,#assembly *:after{box-sizing:border-box}
+#assembly h2,#assembly p,#assembly ol{margin:0;padding:0}
+#assembly .lab{font:600 11px/1.2 'Chakra Petch',sans-serif;letter-spacing:.22em;text-transform:uppercase}
+#assembly .mute{color:var(--mute)}
+#assembly .chip{height:32px;padding:0 14px;border:1px solid rgba(255,255,255,.18);border-radius:999px;display:inline-flex;align-items:center;font:600 10.5px/1 'Chakra Petch';letter-spacing:.16em;text-transform:uppercase;color:#d6d9e0}
+#assembly .btn{align-items:center;justify-content:center;gap:10px;height:48px;padding:0 26px;border-radius:999px;background:var(--acc);color:#07080b;font:700 12.5px/1 'Chakra Petch';letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;text-decoration:none;box-shadow:0 12px 34px -12px var(--acc);transition:transform .5s var(--spring),filter .3s}
+#assembly .btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
+
+/* ---------- the build (3D assembly) ---------- */
+#assembly{position:relative;height:1300vh;background:#07080b;--acc:#38d6ff}
+.asm-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#asmCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.asm-stage:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(7,8,11,.85) 0,rgba(7,8,11,.35) 34%,transparent 55%),linear-gradient(0deg,rgba(7,8,11,.7),transparent 22%)}
+.asm-copy{position:absolute;z-index:2;left:max(40px,5vw);top:50%;transform:translateY(-46%);width:min(440px,40vw);transition:opacity .22s,transform .3s var(--out)}
+.asm-copy.out{opacity:0;transform:translateY(-42%)}
+.asm-head{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.asm-head .ln{width:42px;height:1px;background:var(--acc);transition:background .8s}
+#asmK{color:var(--acc);transition:color .8s}
+#asmT{font:700 clamp(40px,5.2vw,76px)/.95 'Chakra Petch';letter-spacing:-.01em;text-transform:uppercase;margin:0 0 22px}
+#asmD{color:#b9bec9;font-size:17px;max-width:36ch;margin:0 0 24px}
+.asm-cta{display:none;margin-top:28px}.asm-cta.on{display:inline-flex}
+.asm-rail{position:absolute;z-index:2;right:max(28px,3vw);top:50%;transform:translateY(-50%);display:flex;gap:18px}
+.asm-track{position:relative;width:2px;background:rgba(255,255,255,.12);border-radius:2px}
+#asmBar{position:absolute;inset:0;background:var(--acc);transform-origin:top;transform:scaleY(0);transition:background .8s}
+#asmRail{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+#asmRail li{cursor:pointer;font:600 10.5px/1 'Chakra Petch';letter-spacing:.2em;text-transform:uppercase;color:rgba(238,240,245,.38);transition:color .4s}
+#asmRail li span{display:inline-block;width:28px;color:rgba(238,240,245,.25)}
+#asmRail li.done{color:rgba(238,240,245,.62)}#asmRail li.on{color:#fff}#asmRail li.on span{color:var(--acc)}
+.asm-title{position:absolute;z-index:2;left:max(40px,5vw);top:96px}
+.asm-hint{position:absolute;z-index:2;left:50%;bottom:28px;transform:translateX(-50%);color:var(--mute)}
+
+.asm-stage{background:radial-gradient(ellipse 50% 50% at 66% 46%,rgba(56,214,255,.08),transparent 70%)}
+.asm-box{position:absolute;left:49%;top:11vh;width:min(44vw,64vh);aspect-ratio:1}
+.asm-big{position:absolute;inset:-6%;display:grid;place-items:center;font:700 min(30vw,46vh)/1 'Chakra Petch';color:transparent;-webkit-text-stroke:1.5px rgba(56,214,255,.14);letter-spacing:-.04em;user-select:none;transition:opacity .22s}
+.asm-big.out{opacity:0}
+.asm-plate{position:absolute;left:6%;right:6%;bottom:0;height:18%;border-radius:50%;background:radial-gradient(closest-side,rgba(56,214,255,.32),rgba(56,214,255,.07) 62%,transparent);filter:blur(8px)}
+.asm-part{position:absolute;left:0;top:0;object-fit:contain;transform-origin:50% 50%;will-change:transform,opacity,filter;pointer-events:none;opacity:0}
+.asm-flash{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(circle at 68% 45%,rgba(170,238,255,.55),rgba(56,214,255,.12) 35%,transparent 60%)}
+.asm-tray{position:absolute;z-index:2;left:49%;bottom:4vh;width:min(44vw,64vh);display:grid;grid-template-columns:repeat(8,1fr);gap:10px;list-style:none;margin:0;padding:0;transition:opacity .6s}
+.asm-tray li{aspect-ratio:1;border:1px dashed rgba(255,255,255,.18);border-radius:14px;position:relative;cursor:pointer;transition:border-color .4s,background .4s,opacity .5s}
+.asm-tray li span{position:absolute;left:8px;top:7px;font:600 9px/1 'Chakra Petch';letter-spacing:.15em;color:rgba(238,240,245,.35)}
+.asm-tray li.got{border:1px solid rgba(56,214,255,.5);background:rgba(56,214,255,.07)}
+.asm-tray li.fed{opacity:.25}
+.asm-tray li.pop{animation:asmPop .5s var(--out)}
+
+.asm-scene{position:absolute;inset:0;z-index:2;transform-origin:50% 55%}
+.asm-layer{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform,opacity}
+.asm-el{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none}
+.asm-layer img.asm-el{object-fit:fill}
+.asm-layer:not(.glass) img.asm-el:not(.base){filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
+.asm-layer.glass{pointer-events:none}
+.asm-ring{border-radius:50%;opacity:0;background:radial-gradient(closest-side,transparent 52%,rgba(120,230,255,.95) 64%,rgba(56,214,255,.35) 76%,transparent 100%)}
+.asm-face{opacity:0}.asm-face.front{background:linear-gradient(180deg,#f4f6f9,#cfd5dd)}.asm-face.side{background:linear-gradient(180deg,#dde2e8,#aeb5bf)}
+.asm-tray li img{position:absolute;inset:14%;width:72%;height:72%;object-fit:contain;opacity:0;transform:scale(.6);transition:opacity .35s,transform .45s var(--out)}
+.asm-tray li.got img{opacity:1;transform:none}
+.asm-halo{border-radius:50%;background:radial-gradient(closest-side,rgba(56,214,255,.75),rgba(56,214,255,.28) 50%,transparent 80%);transform:scale(1.5)!important;transform-origin:50% 50%;opacity:0}
+.asm-inner{opacity:0;mix-blend-mode:screen;background:radial-gradient(60% 45% at 50% 30%,rgba(120,230,255,.85),transparent 70%),radial-gradient(35% 45% at 50% 75%,rgba(56,214,255,.6),transparent 70%),linear-gradient(180deg,rgba(56,214,255,.55),transparent 14%,transparent 86%,rgba(56,214,255,.6));clip-path:polygon(30% 22%,66% 20%,70% 86%,30% 86%)}
+.sh-wrap{position:absolute;inset:0;z-index:3;pointer-events:none}
+.sh{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform,opacity;visibility:hidden}
+.sh-rot{position:absolute;inset:0}
+.sh-img{position:absolute;inset:0;width:100%;height:100%;max-width:none;filter:drop-shadow(0 26px 30px rgba(0,0,0,.55))}
+.sh-refl{position:absolute;left:0;top:100%;width:100%;height:100%;max-width:none;transform:scaleY(-1);opacity:0;-webkit-mask:linear-gradient(to top,#000 0,transparent 32%);mask:linear-gradient(to top,#000 0,transparent 32%)}
+.sh-sheen{position:absolute;inset:0;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,0) 45%,rgba(255,255,255,.95) 50%,rgba(170,235,255,0) 55%,transparent 60%);background-size:300% 100%;opacity:0;mix-blend-mode:screen}
+.sh-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:4}
+.sh-svg polyline{fill:none;stroke:rgba(56,214,255,.8);stroke-width:1}
+.sh-svg .d{fill:#38d6ff;opacity:0}.sh-svg .r{fill:none;stroke:#38d6ff;stroke-width:1;opacity:0}
+.sh-lab{position:absolute;z-index:4;left:0;top:0;white-space:nowrap;opacity:0;padding-left:10px;border-left:1px solid rgba(56,214,255,.6)}
+.sh-lab b{display:block;font:600 16px/1.2 'Chakra Petch',sans-serif;color:#eef0f5;letter-spacing:.02em}
+.sh-lab small{display:block;font:500 10px/1.4 'Chakra Petch',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:rgba(56,214,255,.85);margin-top:4px}
+.sh-tag{position:absolute;z-index:4;left:0;top:0;font:600 9px/1 'Chakra Petch',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:rgba(238,240,245,.8);padding:6px 10px;border:1px solid rgba(56,214,255,.35);border-radius:20px;background:rgba(7,8,11,.7);opacity:0;white-space:nowrap}
+.sh-word{position:absolute;z-index:0;left:0;right:0;top:46%;text-align:center;font:700 19vw/1 'Chakra Petch',sans-serif;color:transparent;-webkit-text-stroke:1px rgba(56,214,255,.13);letter-spacing:-.01em;white-space:nowrap;pointer-events:none;user-select:none;transition:opacity .25s}
+.sh-word.out{opacity:0}
+#assembly .asm-big{display:none}
+@media(max-width:760px){.sh-svg,.sh-lab,.sh-tag{display:none}.sh-word{top:27%;font-size:24vw}}
+.asm-video{position:absolute;z-index:0;top:0;right:0;height:100%;width:78vw;object-fit:cover;object-position:50% 50%;background:#07080b;
+  -webkit-mask:linear-gradient(90deg,transparent 0,#000 26%);mask:linear-gradient(90deg,transparent 0,#000 26%)}
+#assembly .asm-tray{left:auto;right:max(28px,3vw);width:min(40vw,520px);z-index:2}
+@media(max-width:760px){.asm-video{width:100%;height:44%;top:11%;-webkit-mask:linear-gradient(0deg,transparent 0,#000 22%,#000 85%,transparent 100%);mask:linear-gradient(0deg,transparent 0,#000 22%,#000 85%,transparent 100%)}
+  #assembly .asm-tray{right:auto;left:50%;top:auto;bottom:calc(70px + 200px);transform:translateX(-50%);width:min(90vw,380px)}}
+@keyframes asmPop{40%{transform:scale(1.14);box-shadow:0 0 26px rgba(56,214,255,.55)}}
+@media (max-width:820px){
+  .asm-box{left:50%;top:12vh;width:min(78vw,38vh);transform:translateX(-50%)}
+  .asm-tray{left:50%;transform:translateX(-50%);width:min(90vw,380px);bottom:auto;top:calc(12vh + min(78vw,38vh) + 14px);gap:6px}
+  .asm-tray li{border-radius:10px}.asm-tray li span{left:5px;top:5px;font-size:7.5px}
+}
+#assembly.nogl #asmCanvas{display:none}
+.asm-rail,.asm-hint{transition:opacity .5s}#assembly.final .asm-rail,#assembly.final .asm-hint,#assembly.final .asm-tray{opacity:0;pointer-events:none}
+#assembly .asm-hint{display:none}
+@media (max-width:820px){
+  .asm-stage:before{background:linear-gradient(0deg,rgba(7,8,11,.95) 0,rgba(7,8,11,.6) 34%,transparent 58%)}
+  .asm-copy{left:22px;right:22px;width:auto;top:auto;bottom:70px;transform:none}.asm-copy.out{transform:translateY(8px)}
+  #asmT{font-size:38px;margin-bottom:12px}#asmD{font-size:15px;margin-bottom:14px}.asm-head{margin-bottom:14px}
+  .asm-rail{display:none}.asm-title{top:84px;left:22px}.asm-hint{display:none}
+/* on a site without a fixed header the title can sit higher: set --asm-top on #assembly */
+#assembly .asm-title{top:var(--asm-top,96px)}
+@media (max-width:820px){#assembly .asm-title{top:var(--asm-top-m,84px)}}

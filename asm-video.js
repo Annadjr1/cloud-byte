@@ -2,7 +2,9 @@
 (()=>{
 const sec=document.getElementById('assembly');if(!sec)return;
 const $=id=>document.getElementById(id);
-const P='img/parts/';
+/* data-base lets another website load the frames from this site: <section id="assembly" data-base="https://…/cloud-byte/"> */
+const BASE=sec.dataset.base||'';
+const P=BASE+'img/parts/';
 /* at: the second in the video where each step begins */
 const STEPS=[
   {at:0,  k:'Motherboard',t:'Every build starts here.',d:'We inspect the board, flash the latest BIOS and lay it out on the bench.',s:'ROG Strix · AM5 · Wi-Fi 7',th:P+'mobo.png'},
@@ -21,7 +23,7 @@ const elN=$('asmN'),elK=$('asmK'),elT=$('asmT'),elD=$('asmD'),elS=$('asmS'),copy
 
 /* the clip as 240 still frames painted on a canvas: no seeking delay, and in-between scroll positions
    blend two neighbouring frames, so slow scrolling stays fluid instead of stepping at 24 fps */
-const FPS=24,COUNT=240,HI=innerWidth>=760&&innerWidth*(devicePixelRatio||1)>=1400,DIR=HI?'video/f1440/':'video/f720/';
+const FPS=24,COUNT=240,HI=innerWidth>=760&&innerWidth*(devicePixelRatio||1)>=1400,DIR=BASE+(HI?'video/f1440/':'video/f720/');
 if(HI){video.width=2560;video.height=1440}                              // 2K frames on laptops and big screens, 720p on phones
 const ctx=video.getContext('2d');ctx.setTransform(video.width/1280,0,0,video.height/720,0,0);ctx.imageSmoothingQuality='high';   // everything below still draws in 1280x720 units
 const frames=new Array(COUNT),loaded=new Uint8Array(COUNT);
@@ -34,7 +36,7 @@ let drawn=-1,dirty=true;
 /* "AI-rendered preview" badge, painted with the frames. Gemini marks its videos with a small sparkle at about (1160,600);
    when that corner is on screen the badge sits over it, otherwise it sits in a visible corner, so the note always shows */
 const MARK={x:1160,y:600,r:30};
-const logo=new Image();logo.onload=()=>dirty=true;logo.src='img/logo.png';
+const logo=new Image();logo.onload=()=>dirty=true;logo.src=BASE+'img/logo.png';
 addEventListener('resize',()=>dirty=true);
 function badge(){
   const cw=video.clientWidth,ch=video.clientHeight;if(!cw||!ch||!logo.naturalWidth)return;
