@@ -27,7 +27,7 @@ const ctx=video.getContext('2d');ctx.setTransform(video.width/1280,0,0,video.hei
 const frames=new Array(COUNT),loaded=new Uint8Array(COUNT);
 const order=[];for(let step=32;step>=1;step>>=1)for(let i=0;i<COUNT;i+=step)if(!order.includes(i))order.push(i);   // coarse first, then fill in
 let qi=0;function loadNext(){if(qi>=order.length)return;const i=order[qi++],im=new Image();im.decoding='async';
-  im.onload=()=>{frames[i]=im;loaded[i]=1;if(i===0||Math.abs(i-want*FPS)<2)dirty=true;loadNext()};im.onerror=loadNext;im.src=DIR+String(i+1).padStart(3,'0')+'.jpg?4'}
+  im.onload=()=>{frames[i]=im;loaded[i]=1;if(i===0||Math.abs(i-want*FPS)<2)dirty=true;loadNext()};im.onerror=loadNext;im.src=DIR+String(i+1).padStart(3,'0')+'.jpg?5'}
 for(let k=0;k<6;k++)loadNext();
 const near=i=>{for(let d=0;d<COUNT;d++){if(i-d>=0&&loaded[i-d])return i-d;if(i+d<COUNT&&loaded[i+d])return i+d}return -1};
 let drawn=-1,dirty=true;
