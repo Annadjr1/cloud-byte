@@ -731,6 +731,19 @@ let scrollDir=0,lastSY=scrollY;
 addEventListener('scroll',()=>{if(!tw){const d=scrollY-lastSY;if(Math.abs(d)>1)scrollDir=Math.sign(d)}lastSY=scrollY;hdr.classList.toggle('scrolled',scrollY>40);if(scrollY>40)interacted();scheduleSnap()},{passive:true});
 addEventListener('touchstart',()=>{touching=true;tw=null},{passive:true});
 addEventListener('touchend',()=>{touching=false;scheduleSnap()},{passive:true});
+/* phones: inside the showroom one swipe turns exactly one PC (a flick used to fly past several);
+   past the last PC, or back above the first, the page scrolls normally */
+let sw=null;
+addEventListener('touchstart',e=>{if(drawerOpen||e.touches.length>1||!inHero()){sw=null;return}const t=e.touches[0];sw={x:t.clientX,y:t.clientY,cur:tw&&tw.idx!=null?tw.idx:Math.round((scrollY-heroTop)/SEG),done:false,own:null}},{passive:true});
+addEventListener('touchmove',e=>{
+  if(!sw||drawerOpen)return;const t=e.touches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y;
+  if(sw.own===null){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
+    const v=Math.abs(dy)>=Math.abs(dx),fwd=dy<0;
+    sw.own=v&&!(fwd&&sw.cur>=N-1)&&!(!fwd&&sw.cur<=0)&&inHero()}
+  if(!sw.own)return;e.preventDefault();
+  if(!sw.done&&Math.abs(dy)>36){sw.done=true;interacted();goTo(sw.cur+(dy<0?1:-1))}
+},{passive:false});
+addEventListener('touchend',()=>{if(sw&&sw.own&&!sw.done)goTo(sw.cur);sw=null},{passive:true});
 addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(drawerOpen)closeDrawer();return}
   if(drawerOpen)return;const t=e.target.tagName;if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;
