@@ -59,19 +59,21 @@ function paint(f){
 }
 /* Cloud Byte logo on the pump screen once the cooler is in the cabinet. Measured and tracked on the frames (1280x720 units):
    shot A, frames 154-182 (unlit case): the screen sits still at 588.8,309.6; before 154 the card and cables slide over it, so no logo there.
+   graphics card shot, frames 124-129: still at 652.9,228.8, seen at an angle; the card slides over the screen at 130, so it fades out there.
    shot B, frames 183-239 (lit case, then the final look): still at 580,317.5. */
-const LCDS=[{a:154,b:182,x:588.8,y:309.6,rx:25.8,ry:27.2,fin:2},{a:183,b:239,x:580,y:317.5,rx:23.5,ry:26.5,fin:0}];
+const LCDS=[{a:124,b:130,x:652.9,y:228.8,rx:101,ry:42.5,fin:0,fout:.9},{a:154,b:182,x:588.8,y:309.6,rx:25.8,ry:27.2,fin:2},{a:183,b:239,x:580,y:317.5,rx:23.5,ry:26.5,fin:0}];
 function lcd(){
   if(!logo.naturalWidth)return;const n=Math.round(drawn),L=LCDS.find(o=>n>=o.a&&n<=o.b);if(!L)return;
-  const k=L.fin?Math.min(1,Math.max(0,(drawn-L.a+.5)/L.fin)):1;if(k<=0)return;
+  const k=(L.fin?Math.min(1,Math.max(0,(drawn-L.a+.5)/L.fin)):1)*(L.fout?Math.min(1,Math.max(0,(L.b+.2-drawn)/L.fout)):1);if(k<=0)return;
+  const m=Math.min(L.rx,L.ry);
   ctx.save();ctx.globalAlpha=k;
   ctx.beginPath();ctx.ellipse(L.x,L.y,L.rx,L.ry,0,0,Math.PI*2);ctx.save();ctx.clip();
   const g=ctx.createRadialGradient(L.x,L.y-L.ry*.15,1,L.x,L.y,L.ry);g.addColorStop(0,'#0c3b4e');g.addColorStop(.7,'#04141c');g.addColorStop(1,'#01080d');
   ctx.fillStyle=g;ctx.fillRect(L.x-L.rx,L.y-L.ry,L.rx*2,L.ry*2);
-  const z=L.rx*1.2;ctx.shadowColor='rgba(56,214,255,.9)';ctx.shadowBlur=L.rx*.25;ctx.drawImage(logo,L.x-z/2,L.y-z/2-L.ry*.04,z,z);
+  const zw=L.rx*1.2,zh=m*1.2;ctx.shadowColor='rgba(56,214,255,.9)';ctx.shadowBlur=m*.25;ctx.drawImage(logo,L.x-zw/2,L.y-zh/2-L.ry*.04,zw,zh);
   ctx.restore();
-  ctx.lineWidth=L.rx*.09;ctx.strokeStyle='rgba(56,214,255,.75)';ctx.shadowColor='rgba(56,214,255,.8)';ctx.shadowBlur=L.rx*.3;
-  ctx.beginPath();ctx.ellipse(L.x,L.y,L.rx*.93,L.ry*.93,0,0,Math.PI*2);ctx.stroke();
+  ctx.lineWidth=m*.09;ctx.strokeStyle='rgba(56,214,255,.75)';ctx.shadowColor='rgba(56,214,255,.8)';ctx.shadowBlur=m*.3;
+  ctx.beginPath();ctx.ellipse(L.x,L.y,L.rx-m*.07,L.ry-m*.07,0,0,Math.PI*2);ctx.stroke();
   ctx.restore();
 }
 tray.innerHTML=STEPS.slice(0,TRAY).map((s,i)=>`<li data-i="${i}" title="${s.k}"><img src="${s.th}" alt=""><span>${String(i+1).padStart(2,'0')}</span></li>`).join('');
