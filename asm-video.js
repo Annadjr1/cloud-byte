@@ -57,17 +57,21 @@ function paint(f){
   const i1=Math.min(COUNT-1,i0+1);if(a>.02&&j0===i0&&loaded[i1]){ctx.globalAlpha=a;ctx.drawImage(frames[i1],0,0,1280,720);ctx.globalAlpha=1}
   badge();lcd();
 }
-/* during the hold after the video ends the pump screen fades from the clock to the Cloud Byte logo.
-   Only on the last frame, which stays still, so the logo sits exactly on the screen (measured: centre 580,317, screen 23x26 in 1280x720 units) */
-let hold=0;const LCD={x:580,y:317.5,rx:23.5,ry:26.5};
+/* Cloud Byte logo on the pump screen once the cooler is in the cabinet. Measured and tracked on the frames (1280x720 units):
+   shot A, frames 154-182 (unlit case): the screen sits still at 588.8,309.6; before 154 the card and cables slide over it, so no logo there.
+   shot B, frames 183-239 (lit case, then the final look): still at 580,317.5. */
+const LCDS=[{a:154,b:182,x:588.8,y:309.6,rx:25.8,ry:27.2,fin:2},{a:183,b:239,x:580,y:317.5,rx:23.5,ry:26.5,fin:0}];
 function lcd(){
-  if(hold<=0.001||!logo.naturalWidth||Math.round(drawn)<COUNT-1)return;
-  ctx.save();ctx.globalAlpha=hold;
-  ctx.beginPath();ctx.ellipse(LCD.x,LCD.y,LCD.rx,LCD.ry,0,0,Math.PI*2);ctx.clip();
-  const g=ctx.createRadialGradient(LCD.x,LCD.y-4,2,LCD.x,LCD.y,LCD.ry);g.addColorStop(0,'#0b3a4d');g.addColorStop(.65,'#05161f');g.addColorStop(1,'#020a10');
-  ctx.fillStyle=g;ctx.fillRect(LCD.x-LCD.rx,LCD.y-LCD.ry,LCD.rx*2,LCD.ry*2);
-  const s=LCD.rx*1.25;ctx.shadowColor='rgba(56,214,255,.9)';ctx.shadowBlur=6;
-  ctx.drawImage(logo,LCD.x-s/2,LCD.y-s/2-1,s,s*1.0);
+  if(!logo.naturalWidth)return;const n=Math.round(drawn),L=LCDS.find(o=>n>=o.a&&n<=o.b);if(!L)return;
+  const k=L.fin?Math.min(1,Math.max(0,(drawn-L.a+.5)/L.fin)):1;if(k<=0)return;
+  ctx.save();ctx.globalAlpha=k;
+  ctx.beginPath();ctx.ellipse(L.x,L.y,L.rx,L.ry,0,0,Math.PI*2);ctx.save();ctx.clip();
+  const g=ctx.createRadialGradient(L.x,L.y-L.ry*.15,1,L.x,L.y,L.ry);g.addColorStop(0,'#0c3b4e');g.addColorStop(.7,'#04141c');g.addColorStop(1,'#01080d');
+  ctx.fillStyle=g;ctx.fillRect(L.x-L.rx,L.y-L.ry,L.rx*2,L.ry*2);
+  const z=L.rx*1.2;ctx.shadowColor='rgba(56,214,255,.9)';ctx.shadowBlur=L.rx*.25;ctx.drawImage(logo,L.x-z/2,L.y-z/2-L.ry*.04,z,z);
+  ctx.restore();
+  ctx.lineWidth=L.rx*.09;ctx.strokeStyle='rgba(56,214,255,.75)';ctx.shadowColor='rgba(56,214,255,.8)';ctx.shadowBlur=L.rx*.3;
+  ctx.beginPath();ctx.ellipse(L.x,L.y,L.rx*.93,L.ry*.93,0,0,Math.PI*2);ctx.stroke();
   ctx.restore();
 }
 tray.innerHTML=STEPS.slice(0,TRAY).map((s,i)=>`<li data-i="${i}" title="${s.k}"><img src="${s.th}" alt=""><span>${String(i+1).padStart(2,'0')}</span></li>`).join('');
@@ -83,13 +87,12 @@ showStep(0);
 
 let vis=false;new IntersectionObserver(e=>{vis=e[0].isIntersecting},{rootMargin:'400px'}).observe(sec);
 
-/* one screen of scrolling per step, then the section is 2 screens taller so the finished PC holds for 2 more scrolls; inside a step the video moves from that step's time to the next one's */
+/* one screen of scrolling per step, then the section is 3 screens taller so the finished PC holds for 3 more scrolls; inside a step the video moves from that step's time to the next one's */
 const videoTime=x=>{const i=Math.min(N-1,Math.floor(x)),f=x-i,a=STEPS[i].at,b=i<N-1?STEPS[i+1].at:END;return a+(b-a)*f};
 let ts=0,last=performance.now();var want=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(!vis)return;
   const raw=(scrollY-sec.offsetTop)/innerHeight,t=Math.min(N-.001,Math.max(0,raw));
   ts+=(t-ts)*(1-Math.exp(-dt*6));if(Math.abs(t-ts)<1e-4)ts=t;
-  const h=Math.min(1,Math.max(0,(raw-N-.25)/.9)),nh=hold+(h-hold)*(1-Math.exp(-dt*6));if(Math.abs(nh-hold)>.002||(h!==hold&&Math.abs(h-nh)<.002)){hold=Math.abs(h-nh)<.002?h:nh;dirty=true}
   showStep(Math.min(N-1,Math.floor(ts+.15)));
   want=Math.min(END,videoTime(ts));
   paint(Math.min(COUNT-1,want*FPS));
