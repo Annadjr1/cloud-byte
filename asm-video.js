@@ -55,7 +55,20 @@ function paint(f){
   if(!dirty&&Math.abs(f-drawn)<.01)return;drawn=f;dirty=false;
   ctx.globalAlpha=1;ctx.drawImage(frames[j0],0,0,1280,720);
   const i1=Math.min(COUNT-1,i0+1);if(a>.02&&j0===i0&&loaded[i1]){ctx.globalAlpha=a;ctx.drawImage(frames[i1],0,0,1280,720);ctx.globalAlpha=1}
-  badge();
+  badge();lcd();
+}
+/* during the hold after the video ends the pump screen fades from the clock to the Cloud Byte logo.
+   Only on the last frame, which stays still, so the logo sits exactly on the screen (measured: centre 580,317, screen 23x26 in 1280x720 units) */
+let hold=0;const LCD={x:580,y:317.5,rx:23.5,ry:26.5};
+function lcd(){
+  if(hold<=0.001||!logo.naturalWidth||Math.round(drawn)<COUNT-1)return;
+  ctx.save();ctx.globalAlpha=hold;
+  ctx.beginPath();ctx.ellipse(LCD.x,LCD.y,LCD.rx,LCD.ry,0,0,Math.PI*2);ctx.clip();
+  const g=ctx.createRadialGradient(LCD.x,LCD.y-4,2,LCD.x,LCD.y,LCD.ry);g.addColorStop(0,'#0b3a4d');g.addColorStop(.65,'#05161f');g.addColorStop(1,'#020a10');
+  ctx.fillStyle=g;ctx.fillRect(LCD.x-LCD.rx,LCD.y-LCD.ry,LCD.rx*2,LCD.ry*2);
+  const s=LCD.rx*1.25;ctx.shadowColor='rgba(56,214,255,.9)';ctx.shadowBlur=6;
+  ctx.drawImage(logo,LCD.x-s/2,LCD.y-s/2-1,s,s*1.0);
+  ctx.restore();
 }
 tray.innerHTML=STEPS.slice(0,TRAY).map((s,i)=>`<li data-i="${i}" title="${s.k}"><img src="${s.th}" alt=""><span>${String(i+1).padStart(2,'0')}</span></li>`).join('');
 const slots=[...tray.children];
@@ -76,6 +89,7 @@ let ts=0,last=performance.now();var want=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(!vis)return;
   const raw=(scrollY-sec.offsetTop)/innerHeight,t=Math.min(N-.001,Math.max(0,raw));
   ts+=(t-ts)*(1-Math.exp(-dt*6));if(Math.abs(t-ts)<1e-4)ts=t;
+  const h=Math.min(1,Math.max(0,(raw-N-.25)/.9)),nh=hold+(h-hold)*(1-Math.exp(-dt*6));if(Math.abs(nh-hold)>.002||(h!==hold&&Math.abs(h-nh)<.002)){hold=Math.abs(h-nh)<.002?h:nh;dirty=true}
   showStep(Math.min(N-1,Math.floor(ts+.15)));
   want=Math.min(END,videoTime(ts));
   paint(Math.min(COUNT-1,want*FPS));
