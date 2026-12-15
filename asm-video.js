@@ -21,13 +21,13 @@ const elN=$('asmN'),elK=$('asmK'),elT=$('asmT'),elD=$('asmD'),elS=$('asmS'),copy
 
 /* the clip as 240 still frames painted on a canvas: no seeking delay, and in-between scroll positions
    blend two neighbouring frames, so slow scrolling stays fluid instead of stepping at 24 fps */
-const FPS=24,COUNT=240,HI=innerWidth>=760&&innerWidth*(devicePixelRatio||1)>=1400,DIR=HI?'video/f1080/':'video/f720/';
-if(HI){video.width=1920;video.height=1080}                              // full-HD frames on laptops and big screens, 720p on phones
+const FPS=24,COUNT=240,HI=innerWidth>=760&&innerWidth*(devicePixelRatio||1)>=1400,DIR=HI?'video/f1440/':'video/f720/';
+if(HI){video.width=2560;video.height=1440}                              // 2K frames on laptops and big screens, 720p on phones
 const ctx=video.getContext('2d');ctx.setTransform(video.width/1280,0,0,video.height/720,0,0);ctx.imageSmoothingQuality='high';   // everything below still draws in 1280x720 units
 const frames=new Array(COUNT),loaded=new Uint8Array(COUNT);
 const order=[];for(let step=32;step>=1;step>>=1)for(let i=0;i<COUNT;i+=step)if(!order.includes(i))order.push(i);   // coarse first, then fill in
 let qi=0;function loadNext(){if(qi>=order.length)return;const i=order[qi++],im=new Image();im.decoding='async';
-  im.onload=()=>{frames[i]=im;loaded[i]=1;if(i===0||Math.abs(i-want*FPS)<2)dirty=true;loadNext()};im.onerror=loadNext;im.src=DIR+String(i+1).padStart(3,'0')+'.jpg?2'}
+  im.onload=()=>{frames[i]=im;loaded[i]=1;if(i===0||Math.abs(i-want*FPS)<2)dirty=true;loadNext()};im.onerror=loadNext;im.src=DIR+String(i+1).padStart(3,'0')+'.jpg?3'}
 for(let k=0;k<6;k++)loadNext();
 const near=i=>{for(let d=0;d<COUNT;d++){if(i-d>=0&&loaded[i-d])return i-d;if(i+d<COUNT&&loaded[i+d])return i+d}return -1};
 let drawn=-1,dirty=true;
@@ -70,7 +70,7 @@ showStep(0);
 
 let vis=false;new IntersectionObserver(e=>{vis=e[0].isIntersecting},{rootMargin:'400px'}).observe(sec);
 
-/* one screen of scrolling per step; inside a step the video moves from that step's time to the next one's */
+/* one screen of scrolling per step, then the section is 2 screens taller so the finished PC holds for 2 more scrolls; inside a step the video moves from that step's time to the next one's */
 const videoTime=x=>{const i=Math.min(N-1,Math.floor(x)),f=x-i,a=STEPS[i].at,b=i<N-1?STEPS[i+1].at:END;return a+(b-a)*f};
 let ts=0,last=performance.now();var want=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(!vis)return;
