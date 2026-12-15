@@ -27,7 +27,7 @@ const ctx=video.getContext('2d');ctx.setTransform(video.width/1280,0,0,video.hei
 const frames=new Array(COUNT),loaded=new Uint8Array(COUNT);
 const order=[];for(let step=32;step>=1;step>>=1)for(let i=0;i<COUNT;i+=step)if(!order.includes(i))order.push(i);   // coarse first, then fill in
 let qi=0;function loadNext(){if(qi>=order.length)return;const i=order[qi++],im=new Image();im.decoding='async';
-  im.onload=()=>{frames[i]=im;loaded[i]=1;if(i===0||Math.abs(i-want*FPS)<2)dirty=true;loadNext()};im.onerror=loadNext;im.src=DIR+String(i+1).padStart(3,'0')+'.jpg?5'}
+  im.onload=()=>{frames[i]=im;loaded[i]=1;if(i===0||Math.abs(i-want*FPS)<2)dirty=true;loadNext()};im.onerror=loadNext;im.src=DIR+String(i+1).padStart(3,'0')+'.jpg?6'}
 for(let k=0;k<6;k++)loadNext();
 const near=i=>{for(let d=0;d<COUNT;d++){if(i-d>=0&&loaded[i-d])return i-d;if(i+d<COUNT&&loaded[i+d])return i+d}return -1};
 let drawn=-1,dirty=true;
@@ -50,11 +50,15 @@ function badge(){
   const lg=d*.62;ctx.drawImage(logo,cx-lg/2,cy-lg/2,lg,lg);
   ctx.restore();
 }
+const CUTS=new Set([23,54,71,95,123,143,182]);   // frame index right before each camera cut
 function paint(f){
   const i0=Math.floor(f),a=f-i0,j0=near(i0);if(j0<0)return;
   if(!dirty&&Math.abs(f-drawn)<.01)return;drawn=f;dirty=false;
+  const i1=Math.min(COUNT-1,i0+1);
+  /* hard camera cuts: switch shots cleanly instead of cross-fading two different scenes (that showed two logos at once) */
+  if(CUTS.has(i0)&&j0===i0){ctx.globalAlpha=1;ctx.drawImage(frames[a>=.5&&loaded[i1]?i1:i0],0,0,1280,720);badge();lcd();return}
   ctx.globalAlpha=1;ctx.drawImage(frames[j0],0,0,1280,720);
-  const i1=Math.min(COUNT-1,i0+1);if(a>.02&&j0===i0&&loaded[i1]){ctx.globalAlpha=a;ctx.drawImage(frames[i1],0,0,1280,720);ctx.globalAlpha=1}
+  if(a>.02&&j0===i0&&loaded[i1]){ctx.globalAlpha=a;ctx.drawImage(frames[i1],0,0,1280,720);ctx.globalAlpha=1}
   badge();lcd();
 }
 /* Cloud Byte logo on the pump screen. Frames 114-123, 130-132 and 144-153 (camera moving, or the card and cables passing
@@ -62,7 +66,7 @@ function paint(f){
    shot A, frames 154-182 (unlit case): the screen sits still at 588.8,309.6; before 154 the card and cables slide over it, so no logo there.
    graphics card shot, frames 124-129: still at 652.9,228.8, seen at an angle; the card slides over the screen at 130, so it fades out there.
    shot B, frames 183-239 (lit case, then the final look): still at 580,317.5. */
-const LCDS=[{a:124,b:129,x:652.9,y:228.8,rx:101,ry:42.5,fin:0},{a:154,b:182,x:588.8,y:309.6,rx:25.8,ry:27.2,fin:0},{a:183,b:239,x:580,y:317.5,rx:23.5,ry:26.5,fin:0}];
+const LCDS=[];   // every logo frame is baked into the JPEGs now, so scroll blends between frames always match
 function lcd(){
   if(!logo.naturalWidth)return;const n=Math.round(drawn),L=LCDS.find(o=>n>=o.a&&n<=o.b);if(!L)return;
   const k=(L.fin?Math.min(1,Math.max(0,(drawn-L.a+.5)/L.fin)):1)*(L.fout?Math.min(1,Math.max(0,(L.b+.2-drawn)/L.fout)):1);if(k<=0)return;
