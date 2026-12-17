@@ -1,0 +1,101 @@
+/* Cloud Byte · rolling PC showroom: styles for using it on another website.
+   Everything is scoped to #cb-hero so it does not touch the rest of that page. */
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+#cb-hero{--bg:#07080b;--ink:#eef0f5;--mute:#8b909c;--acc:#8f6bff;--acc2:#ff4fd8;--out:cubic-bezier(.16,1,.3,1);--io:cubic-bezier(.77,0,.18,1);--spring:cubic-bezier(.34,1.56,.64,1);--pad:max(20px,3.6vw);
+  position:relative;background:var(--bg);color:var(--ink);font:400 16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-align:left;overflow-x:clip}
+#cb-hero *,#cb-hero *:before,#cb-hero *:after{box-sizing:border-box}
+#cb-hero h1,#cb-hero p{margin:0;padding:0}
+#cb-hero img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
+#cb-hero button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;margin:0}
+#cb-hero .lab{font:600 11px/1.2 'Chakra Petch',sans-serif;letter-spacing:.22em;text-transform:uppercase}
+#cb-hero .mute{color:var(--mute)}
+#cb-hero .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 26px;border-radius:999px;background:var(--acc);color:#07080b;font:700 12.5px/1 'Chakra Petch';letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;box-shadow:0 12px 34px -12px var(--acc);transition:background .8s,box-shadow .8s,transform .5s var(--spring),filter .3s}
+#cb-hero .btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
+#cb-hero /* hero */
+#cb-hero{position:relative}
+#cb-hero .stage{position:sticky;top:0;height:100vh;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:grab}
+#cb-hero .stage.dragging{cursor:grabbing}
+#cb-hero .glows{position:absolute;inset:0;pointer-events:none}
+#cb-hero .glow{position:absolute;inset:0;opacity:0;will-change:opacity;background:radial-gradient(38% 46% at var(--gx,60%) 50%,var(--c) 0,transparent 72%),radial-gradient(30% 34% at 92% 92%,var(--c2) 0,transparent 70%)}
+#cb-hero .stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#cb-hero .items{position:absolute;inset:0;z-index:2;pointer-events:none}
+#cb-hero .item{position:absolute;left:0;top:0;will-change:transform;pointer-events:auto;cursor:pointer}
+#cb-hero .pcw{position:absolute;inset:0;z-index:2;transition:transform .6s var(--spring)}
+#cb-hero .pc{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 30px 28px rgba(0,0,0,.8)) drop-shadow(0 0 40px color-mix(in srgb,var(--c) 35%,transparent))}
+#cb-hero .item.active:hover .pcw{transform:scale(1.035)}
+#cb-hero .shadow{position:absolute;left:12%;right:12%;bottom:4%;height:14%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.85),transparent);z-index:1;transform:translateY(40%)}
+#cb-hero .hud{position:absolute;left:50%;top:50%;z-index:3;pointer-events:none;will-change:transform,opacity;padding:9px 12px 10px;border-radius:12px;background:rgba(12,13,18,.72);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 30px -12px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.02);white-space:nowrap;min-width:108px}
+#cb-hero .hud::before{content:'';position:absolute;left:-1px;top:10px;bottom:10px;width:2px;background:var(--c);border-radius:2px;box-shadow:0 0 10px var(--c)}
+#cb-hero .hud .k{display:block;font:600 9.5px/1 'Chakra Petch';letter-spacing:.24em;color:var(--mute)}
+#cb-hero .hud .v{display:block;margin-top:6px;font:700 17px/1 'Chakra Petch';letter-spacing:.03em}
+#cb-hero .hud .v small{font-size:11px;color:var(--c);margin-left:4px;letter-spacing:.1em}
+#cb-hero .hud .meter{display:block;height:3px;margin-top:8px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+#cb-hero .hud .meter i{display:block;height:100%;width:var(--m);background:var(--c);box-shadow:0 0 8px var(--c)}
+#cb-hero .ret{position:absolute;inset:-3%;pointer-events:none;z-index:4;opacity:0;transition:opacity .3s}
+#cb-hero .ret i{position:absolute;width:28px;height:28px;border:2px solid var(--c);transition:transform .55s var(--spring)}
+#cb-hero .ret .tl{left:0;top:0;border-right:0;border-bottom:0;transform:translate(-18px,-18px)}
+#cb-hero .ret .tr{right:0;top:0;border-left:0;border-bottom:0;transform:translate(18px,-18px)}
+#cb-hero .ret .bl{left:0;bottom:0;border-right:0;border-top:0;transform:translate(-18px,18px)}
+#cb-hero .ret .br{right:0;bottom:0;border-left:0;border-top:0;transform:translate(18px,18px)}
+#cb-hero .ret .fc{left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border:1.5px solid var(--c);border-radius:50%;transform:scale(1.6);opacity:0;transition:transform .55s var(--spring),opacity .3s}
+#cb-hero .ret .fc::before,#cb-hero .ret .fc::after{content:'';position:absolute;background:var(--c)}
+#cb-hero .ret .fc::before{left:50%;top:-10px;bottom:-10px;width:1.5px;margin-left:-.75px}
+#cb-hero .ret .fc::after{top:50%;left:-10px;right:-10px;height:1.5px;margin-top:-.75px}
+#cb-hero .item.active:hover .ret{opacity:1}
+#cb-hero .item.active:hover .ret i{transform:none}
+#cb-hero .item.active:hover .ret .fc{transform:scale(1);opacity:.85}
+#cb-hero .stage.dragging .ret{opacity:0!important}
+#cb-hero .shade{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(90deg,rgba(7,8,11,.94) 0,rgba(7,8,11,.72) 24%,rgba(7,8,11,0) 46%)}
+#cb-hero .mark{position:absolute;z-index:4;display:flex;flex-direction:column;align-items:center;gap:7px;transform:translate(-50%,-100%);pointer-events:none}
+#cb-hero .mark .tri{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:11px solid var(--acc);filter:drop-shadow(0 0 8px var(--acc));transition:border-color .8s}
+#cb-hero .mark span{font:700 14px/1 'Chakra Petch';letter-spacing:.16em;color:var(--acc);min-width:7ch;text-align:center;transition:color .8s}
+#cb-hero .copy{position:absolute;left:max(20px,5vw);top:22vh;width:min(36vw,520px);z-index:5;cursor:auto}
+#cb-hero .cidx{display:flex;align-items:center;gap:14px;font:600 13px/1 'Chakra Petch';letter-spacing:.2em;color:var(--acc);margin-bottom:22px;transition:color .8s}
+#cb-hero .ixline{width:72px;height:2px;background:rgba(255,255,255,.14);position:relative;overflow:hidden}
+#cb-hero .ixline i{position:absolute;inset:0;background:var(--acc);transform-origin:left;transform:scaleX(.2);transition:transform .8s var(--io),background .8s}
+#cb-hero .ctitle{font:700 clamp(56px,7.2vw,120px)/.88 'Chakra Petch';text-transform:uppercase;letter-spacing:.005em;margin-bottom:20px}
+#cb-hero .ctitle .line{display:block;overflow:hidden;padding:.04em 0 .03em}
+#cb-hero #cb-cTitle{display:inline-block;white-space:nowrap;transition:transform .6s var(--io)}
+#cb-hero .csub{margin-bottom:18px}
+#cb-hero .cdesc{max-width:40ch;color:#c3c7d1;font-size:16px;line-height:1.6;margin-bottom:22px}
+#cb-hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:30px}
+#cb-hero .chip{height:32px;padding:0 14px;border:1px solid rgba(255,255,255,.18);border-radius:999px;display:inline-flex;align-items:center;font:600 10.5px/1 'Chakra Petch';letter-spacing:.16em;text-transform:uppercase;color:#d6d9e0}
+#cb-hero .buy{display:flex;align-items:center;gap:22px}
+#cb-hero .price{font:700 36px/1 'Chakra Petch';letter-spacing:.01em;white-space:nowrap}
+#cb-hero .copy .f{transition:opacity .4s var(--out),filter .4s var(--out),transform .5s var(--out)}
+#cb-hero .copy.out #cb-cTitle{transform:translateY(-110%)}
+#cb-hero .copy.out .f{opacity:0;filter:blur(6px);transform:translateY(10px);transition-delay:0s!important;transition-duration:.3s}
+#cb-hero .copy.snap #cb-cTitle,#cb-hero .copy.snap .f{transition:none!important}
+#cb-hero .copy.snap #cb-cTitle{transform:translateY(110%)}
+#cb-hero .dots{position:absolute;right:var(--pad);top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:10px;cursor:auto}
+#cb-hero .dots button{width:14px;height:14px;display:grid;place-items:center}
+#cb-hero .dots button i{width:6px;height:6px;border-radius:6px;background:rgba(255,255,255,.3);transition:height .55s var(--spring),background .5s}
+#cb-hero .dots button:hover i{background:rgba(255,255,255,.7)}
+#cb-hero .dots button.on{height:28px}
+#cb-hero .dots button.on i{height:28px;background:var(--acc)}
+#cb-hero .hint{position:absolute;bottom:4.5vh;z-index:6;transform:translateX(-50%);font:600 11px/1 'Chakra Petch';letter-spacing:.26em;color:rgba(238,240,245,.55);white-space:nowrap;transition:opacity .8s,transform .8s var(--out);pointer-events:none}
+#cb-hero .hint.gone{opacity:0;transform:translate(-50%,10px)}
+#cb-hero .vpill{position:fixed;left:0;top:0;z-index:70;pointer-events:none;display:flex;align-items:center;gap:8px;height:34px;padding:0 15px;border-radius:999px;background:var(--acc);color:#07080b;font:700 11px/1 'Chakra Petch';letter-spacing:.2em;opacity:0;transition:opacity .25s,background .8s;box-shadow:0 10px 30px -10px var(--acc)}
+#cb-hero .vpill.on{opacity:1}
+#cb-hero .vpill .rec{width:7px;height:7px;border-radius:50%;background:#07080b;animation:blink 1s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
+@media (max-width:859px){
+#cb-hero .copy{top:90px;width:calc(100% - 40px);left:20px}
+#cb-hero .ctitle{font-size:clamp(42px,12.5vw,62px);margin-bottom:12px}
+#cb-hero .cidx{margin-bottom:14px}
+#cb-hero .csub{margin-bottom:10px}
+#cb-hero .cdesc{font-size:14px;margin-bottom:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#cb-hero .chips{display:none}
+#cb-hero .price{font-size:28px}
+#cb-hero .buy .btn{height:42px;padding:0 18px}
+#cb-hero .shade{background:linear-gradient(180deg,rgba(7,8,11,.88) 0,rgba(7,8,11,.5) 40%,rgba(7,8,11,0) 52%)}
+#cb-hero .dots{top:auto;bottom:22px;transform:none;flex-direction:row;right:50%;margin-right:-50px}
+#cb-hero .dots button.on{height:14px;width:28px}
+#cb-hero .dots button.on i{height:6px;width:28px}
+#cb-hero .dots button i{transition:width .55s var(--spring),background .5s}
+#cb-hero .hint{bottom:56px;font-size:10px}
+#cb-hero .mark{display:none}
+}
+/* the copy sits under a fixed header on the Cloud Byte site; on a site without one it can sit higher */
+#cb-hero .copy{top:var(--cb-top,22vh)}
+@media (max-width:859px){#cb-hero .copy{top:var(--cb-top-m,90px)}}
